@@ -2463,8 +2463,16 @@ class Matrix extends Environment {
     var rownum = Math.floor(basecellindex / rowSize);
 
     if (rowSize == 1) {
-      cursor.insRightOf(this);
+      // Save position references before removing the matrix,
+      // so cursor pointers don't reference an orphaned node.
+      const rightNode = this[R];
+      const parentNode = this.parent;
       this.remove();
+      if (rightNode) {
+        cursor.insLeftOf(rightNode as MQNode);
+      } else if (parentNode) {
+        cursor.insAtRightEnd(parentNode);
+      }
       return;
     }
 
@@ -2491,8 +2499,16 @@ class Matrix extends Environment {
     var index = rownum * rowSize;
 
     if (this.blocks.length == rowSize) {
-      cursor.insRightOf(this);
+      // Save position references before removing the matrix,
+      // so cursor pointers don't reference an orphaned node.
+      const rightNode = this[R];
+      const parentNode = this.parent;
       this.remove();
+      if (rightNode) {
+        cursor.insLeftOf(rightNode as MQNode);
+      } else if (parentNode) {
+        cursor.insAtRightEnd(parentNode);
+      }
       return;
     }
 
