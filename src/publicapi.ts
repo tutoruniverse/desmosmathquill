@@ -358,7 +358,7 @@ function getInterface(v: number): MathQuill.v3.API | MathQuill.v1.API {
       return this.__controller.exportLatexSelection().selection;
     }
 
-    // readd legacy API method 
+    // readd legacy API method
     getSelection(): string {
       const selected = this.__controller.exportLatexSelection().selection;
       if (selected) {
@@ -366,7 +366,7 @@ function getInterface(v: number): MathQuill.v3.API | MathQuill.v1.API {
       }
       return '';
     }
-    
+
     html() {
       return this.__controller.root
         .domFrag()
@@ -457,8 +457,13 @@ function getInterface(v: number): MathQuill.v3.API | MathQuill.v1.API {
       var ctrlr = this.__controller.notify(undefined),
         cursor = ctrlr.cursor;
 
-      if (cursor.parent instanceof MatrixCell && cursor.parent.parent instanceof Matrix) {
-        var blockindex = cursor.parent.parent.blocks.indexOf(cursor.parent as MatrixCell);
+      if (
+        cursor.parent instanceof MatrixCell &&
+        cursor.parent.parent instanceof Matrix
+      ) {
+        var blockindex = cursor.parent.parent.blocks.indexOf(
+          cursor.parent as MatrixCell
+        );
         if (cmd === 'addColumn') {
           cursor.parent.parent.addColumn(blockindex, args[0]);
         } else if (cmd === 'addRow') {
@@ -473,14 +478,18 @@ function getInterface(v: number): MathQuill.v3.API | MathQuill.v1.API {
         let envtype = args[0];
         let rows = args[1];
         let cols = args[2];
-        if (EnvironmentCmds.hasOwnProperty(envtype as PropertyKey) &&
-          typeof rows === 'number' && typeof cols === 'number')
-        {
+        if (
+          EnvironmentCmds.hasOwnProperty(envtype as PropertyKey) &&
+          typeof rows === 'number' &&
+          typeof cols === 'number'
+        ) {
           let latex = '\\begin{' + envtype + '}';
           let row = '';
-          for (let i=0; i<cols-1; i++) { row += '&';}
-          for (let i=0; i<rows;i++) {
-            if (i>0) { 
+          for (let i = 0; i < cols - 1; i++) {
+            row += '&';
+          }
+          for (let i = 0; i < rows; i++) {
+            if (i > 0) {
               latex += '\\\\';
             }
             latex += row;
@@ -498,7 +507,7 @@ function getInterface(v: number): MathQuill.v3.API | MathQuill.v1.API {
           }
         }
       }
-      
+
       ctrlr.scrollHoriz();
       if (ctrlr.blurred) cursor.hide().parent.blur(cursor);
       return this;

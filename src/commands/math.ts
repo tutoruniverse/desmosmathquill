@@ -80,50 +80,62 @@ class MathElement extends MQNode {
     var autoParenOperators = cursor.options.autoParenOperators;
 
     var cursorL = cursor[L];
-    
-    if (autoParenOperators && 
-      !(cmd instanceof Bracket) && 
-      !(cmd instanceof SupSub) && 
+
+    if (
+      autoParenOperators &&
+      !(cmd instanceof Bracket) &&
+      !(cmd instanceof SupSub) &&
       cursorL
     ) {
       if (
         // if left is part of operator, but right is not
-        (cursorL.isPartOfOperator && (!cursorL[R] || cursorL[R].isPartOfOperator)) ||  
+        (cursorL.isPartOfOperator &&
+          (!cursorL[R] || cursorL[R].isPartOfOperator)) ||
         // or left is sup/sub, and left of that is operator
-        ((cursorL.hasOwnProperty("sup") || cursorL.hasOwnProperty("sub")) &&
-          cursorL[L] && cursorL[L].isPartOfOperator
-        )
+        ((cursorL.hasOwnProperty('sup') || cursorL.hasOwnProperty('sub')) &&
+          cursorL[L] &&
+          cursorL[L].isPartOfOperator)
       ) {
         // check to make sure additional letter doesn't make a longer op name
-        var str = '', l = cursorL, issubsup = false;
+        var str = '',
+          l = cursorL,
+          issubsup = false;
         // if sub/sup, grab base operator
-        if ((cursorL.hasOwnProperty("sup") || cursorL.hasOwnProperty("sub")) &&
-            cursorL[L] && cursorL[L].isPartOfOperator
+        if (
+          (cursorL.hasOwnProperty('sup') || cursorL.hasOwnProperty('sub')) &&
+          cursorL[L] &&
+          cursorL[L].isPartOfOperator
         ) {
-            l = cursorL[L];
-            issubsup = true;
+          l = cursorL[L];
+          issubsup = true;
         }
         while (l.isPartOfOperator && l instanceof Letter) {
           str = l.letter + str;
-          if (l[L] === 0) { break; }
+          if (l[L] === 0) {
+            break;
+          }
           l = l[L];
         }
-        if (autoParenOperators === true || autoParenOperators.hasOwnProperty(str)) {
+        if (
+          autoParenOperators === true ||
+          autoParenOperators.hasOwnProperty(str)
+        ) {
           var partofop = false;
           if (cmd instanceof Letter) {
             str += cmd.letter;
             for (var opname in cursor.options.autoOperatorNames) {
-                if (opname.substring(0, str.length) === str) {
-                    partofop = true;
-                    break;
-                }
+              if (opname.substring(0, str.length) === str) {
+                partofop = true;
+                break;
+              }
             }
           }
-          const maxLength = (autoParenOperators === true) ? 
-                          cursor.options.autoOperatorNames._maxLength 
-                          : autoParenOperators._maxLength;
+          const maxLength =
+            autoParenOperators === true
+              ? cursor.options.autoOperatorNames._maxLength
+              : autoParenOperators._maxLength;
           if (maxLength == 0 || !partofop || issubsup) {
-              cursor.parent.write(cursor, '('); // true
+            cursor.parent.write(cursor, '('); // true
           }
         }
       }
@@ -717,7 +729,6 @@ class MathBlock extends MathElement {
       .parse(latex);
 
     if (block && !block.isEmpty() && block.prepareInsertionAt(cursor)) {
-
       if (block.ends[L] instanceof MathElement) {
         this.autoPostParenthesize(cursor, block.ends[L]);
       }

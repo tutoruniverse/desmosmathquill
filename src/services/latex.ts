@@ -460,7 +460,7 @@ class Controller_latex extends Controller_keystroke {
       .skip(eof)
       .or(all.result<false>(false))
       .parse(latex);
-      
+
     root.setEnds({ [L]: 0, [R]: 0 });
 
     if (block) {

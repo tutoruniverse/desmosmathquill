@@ -295,16 +295,16 @@ var saneKeyboardEvents = (function () {
       if (
         keydown &&
         // DL: Changed here to revert issue 289 change
-          !keydown.altKey &&
-          keydown.ctrlKey &&
-          !keydown.metaKey &&
-          keydown.shiftKey &&
-          (keydown.key === 'U' ||
-            keydown.key === 'Unidentified' ||
-            keydown.key === 'Process')
+        !keydown.altKey &&
+        keydown.ctrlKey &&
+        !keydown.metaKey &&
+        keydown.shiftKey &&
+        (keydown.key === 'U' ||
+          keydown.key === 'Unidentified' ||
+          keydown.key === 'Process')
       )
         return;
-        
+
       if (text.length === 1) {
         textarea.value = '';
         if (controller.options && controller.options.overrideTypedText) {

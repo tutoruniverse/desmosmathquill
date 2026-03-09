@@ -235,25 +235,18 @@ class Digit extends DigitGroupingChar {
         : undefined;
 
     if (
-      (
-        cursor.options.autoSubscriptNumerals &&
+      (cursor.options.autoSubscriptNumerals &&
         cursor.parent !== cursorParentParentSub &&
         ((cursorL instanceof Variable && cursorL.isItalic !== false) ||
           (cursorL instanceof SupSub &&
             cursorLL instanceof Variable &&
-            cursorLL.isItalic !== false)
-        )
-      ) ||
-      (
-        cursor.options.autoSubscriptBrackets &&
+            cursorLL.isItalic !== false))) ||
+      (cursor.options.autoSubscriptBrackets &&
         cursor.parent !== cursorParentParentSub &&
         ((cursorL instanceof Bracket && cursorL.sides[R].ch == ')') ||
           (cursorL instanceof SupSub &&
             cursorLL instanceof Bracket &&
-            cursorLL.sides[R].ch == ')'
-          )
-        )
-      )
+            cursorLL.sides[R].ch == ')')))
     ) {
       new SupSub('sub').createLeftOf(cursor);
       super.createLeftOf(cursor);
@@ -330,7 +323,9 @@ class Variable extends MQSymbol {
       // e.g. "y-2" is spoken as "ee minus 2" (as if the y is short).
       // Not an ideal solution, but surrounding non-numeric text blocks with quotation marks works.
       // This bug has been acknowledged by Apple.
-      const isAppleDevice = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent);
+      const isAppleDevice = /iPad|iPhone|iPod|Macintosh/.test(
+        navigator.userAgent
+      );
       if (isAppleDevice) {
         return '"' + text + '"';
       } else {
@@ -446,7 +441,7 @@ baseOptionProcessors.addCommands = function (cmds) {
       throw '"' + str + '" is using an unsupported symbol type';
     }
   }
-}
+};
 
 function letterSequenceEndingAtNode(node: NodeRef, maxLength: number) {
   let str = '';
@@ -502,7 +497,8 @@ class Letter extends Variable {
       // check for an autocommand, going thru substrings longest to shortest
       let i = 0;
       while (str.length) {
-        if (autoCmds.hasOwnProperty(str) || 
+        if (
+          autoCmds.hasOwnProperty(str) ||
           (i === 0 && autoCmds.hasOwnProperty('^' + str))
         ) {
           let l: NodeRef = this;
@@ -562,7 +558,7 @@ class Letter extends Variable {
       str = str.slice(1);
     }
   }
-  
+
   createLeftOf(cursor: Cursor) {
     super.createLeftOf(cursor);
 
@@ -1327,11 +1323,20 @@ var PlusMinus = class extends BinaryOperator {
   }
   createLeftOf(cursor: Cursor) {
     const cursorL = cursor[L];
-    if (cursor.options.quickPlusMinus && cursorL instanceof PlusMinus && cursorL.ctrlSeq === '+' && this.ctrlSeq === '-') {
+    if (
+      cursor.options.quickPlusMinus &&
+      cursorL instanceof PlusMinus &&
+      cursorL.ctrlSeq === '+' &&
+      this.ctrlSeq === '-'
+    ) {
       var l = cursorL;
       cursor[L] = l[L];
       l.remove();
-      new PlusMinus('\\pm ', h.entityText('&plusmn;'), 'plus-or-minus').createLeftOf(cursor);
+      new PlusMinus(
+        '\\pm ',
+        h.entityText('&plusmn;'),
+        'plus-or-minus'
+      ).createLeftOf(cursor);
       (cursor[L] as MQNode).bubble(function (node) {
         node.reflow();
         return undefined;

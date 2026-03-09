@@ -137,7 +137,7 @@ declare namespace MathQuill {
       disableAutoSubstitutionInSubscripts?: boolean | { except: string };
       interpretTildeAsSim?: boolean;
       quickPlusMinus?: boolean;
-      addCommands?: {[key: string]: [string, string, string]};
+      addCommands?: { [key: string]: [string, string, string] };
       handlers?: HandlerOptions<BaseMathQuill<$>>;
     }
 

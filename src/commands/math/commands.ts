@@ -22,12 +22,12 @@ var SVG_SYMBOLS = {
     width: '.55em',
     html: () =>
       h('svg', { preserveAspectRatio: 'none', viewBox: '0 0 100 100' }, [
-        h('path', { 
+        h('path', {
           'vector-effect': 'non-scaling-stroke',
           'stroke-width': 1.4,
-          'stroke': 'black',
-          'fill': 'none',
-          d: 'M70 1.5 L30 1.5 L30 98.5 L70 98.5' 
+          stroke: 'black',
+          fill: 'none',
+          d: 'M70 1.5 L30 1.5 L30 98.5 L70 98.5'
         })
       ])
   },
@@ -35,12 +35,12 @@ var SVG_SYMBOLS = {
     width: '.55em',
     html: () =>
       h('svg', { preserveAspectRatio: 'none', viewBox: '0 0 100 100' }, [
-        h('path', { 
-          'vector-effect': 'non-scaling-stroke', 
+        h('path', {
+          'vector-effect': 'non-scaling-stroke',
           'stroke-width': 1.4,
-          'stroke': 'black',
-          'fill': 'none',
-          d: 'M30 1.5 L70 1.5 L70 98.5 L30 98.5' 
+          stroke: 'black',
+          fill: 'none',
+          d: 'M30 1.5 L70 1.5 L70 98.5 L30 98.5'
         })
       ])
   },
@@ -531,33 +531,30 @@ class SupSub extends MathCommand {
       ) {
         cursor.insRightOf(this.parent);
         cursor.controller.aria.queue('Baseline');
-      } else if (cursor[L] && 
-          !cursor[R] && 
-          !cursor.selection && 
-          !nobreaksubsup &&
-          (this.parent[L] instanceof Bracket) && 
-          cursor.options.charsThatBreakOutOfSupSubOp.indexOf(ch) > -1
+      } else if (
+        cursor[L] &&
+        !cursor[R] &&
+        !cursor.selection &&
+        !nobreaksubsup &&
+        this.parent[L] instanceof Bracket &&
+        cursor.options.charsThatBreakOutOfSupSubOp.indexOf(ch) > -1
       ) {
         cursor.insRightOf(this.parent);
         cursor.controller.aria.queue('Baseline');
       } else if (
-        cursor[L] && 
-        !cursor[R] && 
-        !cursor.selection && 
-        !nobreaksubsup && 
+        cursor[L] &&
+        !cursor[R] &&
+        !cursor.selection &&
+        !nobreaksubsup &&
         this.parent[L] instanceof Variable
       ) {
         if (
-          (
-            this.parent[L].isItalic !== false && 
-            this.parent[L].ctrlSeq !== 'e' && 
-            !cursor[L].isPartOfOperator && 
-            cursor.options.charsThatBreakOutOfSupSubVar.indexOf(ch) > -1
-          ) || 
-          (
-            this.parent[L].isPartOfOperator && 
-            cursor.options.charsThatBreakOutOfSupSubOp.indexOf(ch) > -1
-          )
+          (this.parent[L].isItalic !== false &&
+            this.parent[L].ctrlSeq !== 'e' &&
+            !cursor[L].isPartOfOperator &&
+            cursor.options.charsThatBreakOutOfSupSubVar.indexOf(ch) > -1) ||
+          (this.parent[L].isPartOfOperator &&
+            cursor.options.charsThatBreakOutOfSupSubOp.indexOf(ch) > -1)
         ) {
           cursor.insRightOf(this.parent);
           cursor.controller.aria.queue('Baseline');
@@ -2018,32 +2015,36 @@ class Environment extends MathCommand {
   environment = '';
   template = [
     ['\\begin{', '}'],
-    ['\\end{', '}'],
+    ['\\end{', '}']
   ];
   wrappers() {
     return [
       this.template[0].join(this.environment),
-      this.template[1].join(this.environment),
+      this.template[1].join(this.environment)
     ];
   }
 }
 
 class Matrix extends Environment {
   delimiters = {
-      column: '&',
-      row: '\\\\',
-  }
-  parentheses = {left:'[', right:']'};
+    column: '&',
+    row: '\\\\'
+  };
+  parentheses = { left: '[', right: ']' };
   blocks: MatrixCell[] = [];
   rowSize: number = 0;
   mathspeakTemplate: string[];
   ariaLabel = 'matrix';
 
-  constructor(leftParentheses: string, rightParentheses: string, environment: string) {
+  constructor(
+    leftParentheses: string,
+    rightParentheses: string,
+    environment: string
+  ) {
     super();
     this.parentheses = {
       left: leftParentheses,
-      right: rightParentheses,
+      right: rightParentheses
     };
     this.environment = environment;
   }
@@ -2059,7 +2060,8 @@ class Matrix extends Environment {
 
     this.blocks.forEach(function (cell) {
       if (row > -1) {
-        ctx.uncleanedLatex += (row !== cell.row) ? self.delimiters.row : self.delimiters.column;
+        ctx.uncleanedLatex +=
+          row !== cell.row ? self.delimiters.row : self.delimiters.column;
       }
       row = cell.row;
       if (cell.isEmpty()) {
@@ -2075,60 +2077,74 @@ class Matrix extends Environment {
   html() {
     var cells: MatrixCell[] = [],
       row: number = -1;
- 
-  
+
     var leftch = this.parentheses.left as keyof typeof SVG_SYMBOLS;
-    var leftBracketSymbol = SVG_SYMBOLS[leftch] || {width: '0'};
+    var leftBracketSymbol = SVG_SYMBOLS[leftch] || { width: '0' };
     var rightch = this.parentheses.right as keyof typeof SVG_SYMBOLS;
-    var rightBracketSymbol = SVG_SYMBOLS[rightch] || {width: '0'};
+    var rightBracketSymbol = SVG_SYMBOLS[rightch] || { width: '0' };
     this.domView = new DOMView(cells.length, (blocks) => {
-        var rows: HTMLElement[] = [];
-        var tds: HTMLElement[] = [];
+      var rows: HTMLElement[] = [];
+      var tds: HTMLElement[] = [];
 
-        blocks.forEach(function (cell) {
-          if (cell instanceof MatrixCell) {
-            if (row !== cell.row && tds.length > 0) {
-              rows.push(h('tr', {}, tds));
-              tds.length = 0;
-            }
-            row = cell.row;
-            tds.push(h.block('td', {}, cell));
+      blocks.forEach(function (cell) {
+        if (cell instanceof MatrixCell) {
+          if (row !== cell.row && tds.length > 0) {
+            rows.push(h('tr', {}, tds));
+            tds.length = 0;
           }
-        });
-        if (tds.length > 0) {
-          rows.push(h('tr', {}, tds));
+          row = cell.row;
+          tds.push(h.block('td', {}, cell));
         }
+      });
+      if (tds.length > 0) {
+        rows.push(h('tr', {}, tds));
+      }
 
-        var matrixhtml:HTMLElement[] = [];
-        if (leftBracketSymbol.width !== '0') {
-          matrixhtml.push(h(
+      var matrixhtml: HTMLElement[] = [];
+      if (leftBracketSymbol.width !== '0') {
+        matrixhtml.push(
+          h(
             'span',
             {
               style: 'width:' + leftBracketSymbol.width,
               class: 'mq-paren mq-bracket-l mq-scaled'
             },
             [leftBracketSymbol.html()]
-          ));
-        }
-        matrixhtml.push(
-          h('table', { 
-            class: 'mq-non-left',
-            style: 'margin-left:' + leftBracketSymbol.width + '; margin-right:' + rightBracketSymbol.width
-           }, rows)
+          )
         );
-        if (rightBracketSymbol.width !== '0') {
-          matrixhtml.push(h(
+      }
+      matrixhtml.push(
+        h(
+          'table',
+          {
+            class: 'mq-non-left',
+            style:
+              'margin-left:' +
+              leftBracketSymbol.width +
+              '; margin-right:' +
+              rightBracketSymbol.width
+          },
+          rows
+        )
+      );
+      if (rightBracketSymbol.width !== '0') {
+        matrixhtml.push(
+          h(
             'span',
             {
               style: 'width:' + rightBracketSymbol.width,
               class: 'mq-paren mq-bracket-r mq-scaled'
             },
             [rightBracketSymbol.html()]
-          ));
-        }
-        return h('span', { class: 'mq-matrix mq-non-leaf mq-bracket-container' }, matrixhtml);
+          )
+        );
       }
-    );
+      return h(
+        'span',
+        { class: 'mq-matrix mq-non-leaf mq-bracket-container' },
+        matrixhtml
+      );
+    });
 
     return super.html();
   }
@@ -2137,7 +2153,7 @@ class Matrix extends Environment {
       new MatrixCell(0, this),
       new MatrixCell(0, this),
       new MatrixCell(1, this),
-      new MatrixCell(1, this),
+      new MatrixCell(1, this)
     ];
   }
   parser() {
@@ -2178,9 +2194,14 @@ class Matrix extends Environment {
             addCell();
             // if we're on a delimiter and (it's the first item or previous item was a column or row delimiter)
             // then we have an empty cell
-            if ((itemi === self.delimiters.column || itemi === self.delimiters.row) &&
-                (i == 0 || items[i-1] === self.delimiters.column || items[i-1] === self.delimiters.row)
-            ) { // two in a row; empty cell
+            if (
+              (itemi === self.delimiters.column ||
+                itemi === self.delimiters.row) &&
+              (i == 0 ||
+                items[i - 1] === self.delimiters.column ||
+                items[i - 1] === self.delimiters.row)
+            ) {
+              // two in a row; empty cell
               self.blocks.push(new MatrixCell(row, self));
               cellcnt++;
             }
@@ -2194,9 +2215,11 @@ class Matrix extends Environment {
 
             // if we're on a delimiter and it's the last item
             // then we have an empty cell.  This would happen after the new row increment above
-            if ((itemi === self.delimiters.column || itemi === self.delimiters.row) &&
-                (i === items.length - 1)
-            ) { 
+            if (
+              (itemi === self.delimiters.column ||
+                itemi === self.delimiters.row) &&
+              i === items.length - 1
+            ) {
               self.blocks.push(new MatrixCell(row, self));
               cellcnt++;
             }
@@ -2251,14 +2274,19 @@ class Matrix extends Environment {
   }
   moveTowards(dir: Direction, cursor: Cursor, updown?: 'up' | 'down') {
     var entryPoint = updown && this.getEntryPoint(dir, updown);
-    cursor.insAtDirEnd(-dir as Direction, entryPoint || this.getEnd(-dir as Direction));
+    cursor.insAtDirEnd(
+      -dir as Direction,
+      entryPoint || this.getEnd(-dir as Direction)
+    );
   }
 
   // Set up directional pointers between cells
   relink() {
     var blocks = this.blocks;
     var rows: MatrixCell[][] = [];
-    var row = -1, column = 0, cell;
+    var row = -1,
+      column = 0,
+      cell;
 
     // The row size will be used by other functions down the track.
     // Begin by assuming we're a one-row matrix, and we'll overwrite this if we find another row.
@@ -2294,7 +2322,7 @@ class Matrix extends Environment {
     }
 
     // set start and end blocks of matrix
-    this.setEnds({[L]: blocks[0], [R]: blocks[blocks.length - 1]});
+    this.setEnds({ [L]: blocks[0], [R]: blocks[blocks.length - 1] });
   }
   updateMathspeakTemplate() {
     var rowcnt = Math.floor(this.blocks.length / this.rowSize);
@@ -2357,12 +2385,12 @@ class Matrix extends Environment {
       }
       this.relink();
     }
-  };
+  }
   deleteCell(currentCell: MatrixCell) {
-    var rows:MatrixCell[][] = [],
-      columns:MatrixCell[][] = [],
-      myRow:MatrixCell[] = [],
-      myColumn:MatrixCell[] = [];
+    var rows: MatrixCell[][] = [],
+      columns: MatrixCell[][] = [],
+      myRow: MatrixCell[] = [],
+      myColumn: MatrixCell[] = [];
     var blocks = this.blocks,
       row = -1,
       column = 0;
@@ -2418,7 +2446,7 @@ class Matrix extends Environment {
         hacky fix, since tr's aren't tethered to anything
       */
       let tofix = this.domFrag().oneElement().querySelectorAll('tr');
-      tofix.forEach(function(el) {
+      tofix.forEach(function (el) {
         if (!el.querySelector('td')) {
           el.remove();
         }
@@ -2450,9 +2478,9 @@ class Matrix extends Environment {
     this.rowSize--;
 
     if (colnum < this.rowSize) {
-      cursor.insAtRightEnd(this.blocks[rownum*this.rowSize + colnum]);
+      cursor.insAtRightEnd(this.blocks[rownum * this.rowSize + colnum]);
     } else {
-      cursor.insAtRightEnd(this.blocks[rownum*this.rowSize + colnum - 1]);
+      cursor.insAtRightEnd(this.blocks[rownum * this.rowSize + colnum - 1]);
     }
 
     this.finalizeTree();
@@ -2467,21 +2495,21 @@ class Matrix extends Environment {
       this.remove();
       return;
     }
-    
-    for (let i=0; i < rowSize; i++) {
-      this.blocks[index+i].remove();
+
+    for (let i = 0; i < rowSize; i++) {
+      this.blocks[index + i].remove();
     }
     this.blocks.splice(index, rowSize);
 
     //hacky tr cleanup
     let tofix = this.domFrag().oneElement().querySelectorAll('tr');
-    tofix.forEach(function(el) {
+    tofix.forEach(function (el) {
       if (!el.querySelector('td')) {
         el.remove();
       }
     });
 
-    for (let i=index; i < this.blocks.length; i++) {
+    for (let i = index; i < this.blocks.length; i++) {
       this.blocks[i].row--;
     }
 
@@ -2493,7 +2521,7 @@ class Matrix extends Environment {
 
     this.finalizeTree();
   }
-  addColumn(basecellindex: number, dir?:any) {
+  addColumn(basecellindex: number, dir?: any) {
     var rowSize = this.rowSize;
     var colnum = basecellindex % rowSize;
     var row = 0;
@@ -2501,18 +2529,16 @@ class Matrix extends Environment {
     if (dir !== 1 && dir !== -1) {
       dir = 1;
     }
-    
+
     while (colnum < this.blocks.length) {
       let newcell = new MatrixCell(row, self);
       newcell.setDOM(
-        domFrag(
-          h('td', { class: 'mq-empty' }, [])
-        )
-        .insDirOf(dir as Direction, this.blocks[colnum].domFrag())
-        .oneElement()
+        domFrag(h('td', { class: 'mq-empty' }, []))
+          .insDirOf(dir as Direction, this.blocks[colnum].domFrag())
+          .oneElement()
       );
       NodeBase.linkElementByBlockNode(newcell.domFrag().oneElement(), newcell);
-      this.blocks.splice(colnum + (dir === 1?1:0), 0, newcell);
+      this.blocks.splice(colnum + (dir === 1 ? 1 : 0), 0, newcell);
       colnum += rowSize + 1;
       row++;
     }
@@ -2520,33 +2546,31 @@ class Matrix extends Environment {
     this.rowSize++;
     this.finalizeTree();
   }
-  addRow(basecellindex: number, dir?:any) {
+  addRow(basecellindex: number, dir?: any) {
     var rowSize = this.rowSize;
     var self = this;
     if (dir !== 1 && dir !== -1) {
       dir = 1;
     }
-    var rownum = Math.floor(basecellindex / rowSize) + (dir === 1?1:0);
+    var rownum = Math.floor(basecellindex / rowSize) + (dir === 1 ? 1 : 0);
     var index = rownum * rowSize;
 
     let newtr = domFrag(h('tr', {}, []));
     if (dir === 1) {
-      newtr.insertAfter(this.blocks[index-1].domFrag().parent());
+      newtr.insertAfter(this.blocks[index - 1].domFrag().parent());
     } else {
       newtr.insertBefore(this.blocks[index].domFrag().parent());
     }
-    
+
     for (let i = 0; i < rowSize; i++) {
       let newcell = new MatrixCell(rownum, self);
       newcell.setDOM(
-        domFrag(
-          h('td', { class: 'mq-empty' }, [])
-        )
-        .appendTo(newtr.oneElement())
-        .oneElement()
+        domFrag(h('td', { class: 'mq-empty' }, []))
+          .appendTo(newtr.oneElement())
+          .oneElement()
       );
       NodeBase.linkElementByBlockNode(newcell.domFrag().oneElement(), newcell);
-      this.blocks.splice(index, 0, newcell); 
+      this.blocks.splice(index, 0, newcell);
       index++;
     }
     for (let i = index; i < this.blocks.length; i++) {
@@ -2555,7 +2579,12 @@ class Matrix extends Environment {
 
     this.finalizeTree();
   }
-  backspace(cell: MatrixCell, dir: Direction, cursor: Cursor, finalDeleteCallback: Function) {
+  backspace(
+    cell: MatrixCell,
+    dir: Direction,
+    cursor: Cursor,
+    finalDeleteCallback: Function
+  ) {
     var dirwards = cell[dir];
     if (cell.isEmpty()) {
       this.deleteCell(cell);
@@ -2618,14 +2647,15 @@ class MatrixCell extends MathBlock {
     }
   }
   moveOutOf(dir: Direction, cursor: Cursor, updown?: 'up' | 'down') {
-    var atExitPoint = updown 
-      && this.parent instanceof Matrix 
-      && this.parent.atExitPoint(dir, cursor);
+    var atExitPoint =
+      updown &&
+      this.parent instanceof Matrix &&
+      this.parent.atExitPoint(dir, cursor);
     // Step out of the matrix if we've moved past an edge column
     if (!atExitPoint && this[dir] instanceof MQNode) {
-      cursor.insAtDirEnd(-dir as Direction, this[dir] as MQNode)
+      cursor.insAtDirEnd(-dir as Direction, this[dir] as MQNode);
     } else {
-      cursor.insDirOf(dir, this.parent)
-    };
+      cursor.insDirOf(dir, this.parent);
+    }
   }
 }
